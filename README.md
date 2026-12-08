@@ -1,8 +1,13 @@
 # Webproxy – et læringsprosjekt
 
-En enkel webproxy laget med **Next.js** (React + Node.js). Du skriver inn en
-adresse, proxyen henter siden for deg, og nettsiden viser alt som skjedde
-underveis: statuskoder, omdirigeringer, headere og innhold.
+En enkel webproxy laget med **Next.js** (React + Node.js). Den har to moduser:
+
+- **Læringsmodus** (`/`): Du skriver inn en adresse, proxyen henter siden, og
+  nettsiden viser alt som skjedde underveis: statuskoder, omdirigeringer,
+  headere og innhold.
+- **Surfemodus** (`/surf`): Du ser og bruker selve nettsiden, i fullskjerm
+  hvis du vil, med klikkbare lenker og søk. Alt går gjennom proxyen.
+  Skriver du et ord i adressefeltet, søker den på norsk Wikipedia.
 
 ```
 Nettleseren din  ──►  Proxyen (server)  ──►  Nettstedet
@@ -13,12 +18,32 @@ Nettleseren din  ──►  Proxyen (server)  ──►  Nettstedet
 
 | Fil | Hva den gjør | Kjører hvor? |
 | --- | --- | --- |
-| `lib/config.js` | Innstillinger: godkjentlisten, tidsgrenser, maks størrelse | Serveren |
-| `app/api/proxy/route.js` | **Selve proxyen.** Sjekker adressen, henter siden og sender svaret tilbake | Serveren |
-| `app/page.js` | Startsiden. Finner ut om godkjentlisten kan skrus av | Serveren |
-| `app/ProxyApp.js` | Nettsiden du ser: skjema, eksempler og resultat | Nettleseren |
-| `app/layout.js` | Rammen rundt siden (`<html>`, tittel) | Serveren |
+| `lib/config.js` | Innstillinger: godkjentlisten, startside, tidsgrenser, maks størrelse | Serveren |
+| `lib/hent.js` | **Selve hentingen**, felles for begge modusene: godkjentliste, omdirigeringer, tidsgrense | Serveren |
+| `lib/omskriv.js` | Skriver om alle adresser i HTML og CSS så de går gjennom proxyen, og fjerner JavaScript | Serveren |
+| `lib/proxyUrl.js` | Gjør ekte adresser om til proxy-adresser og tilbake | Begge |
+| `app/api/proxy/route.js` | Læringsproxyen: henter og svarer med JSON om alt som skjedde | Serveren |
+| `app/api/vis/route.js` | Surfeproxyen: henter, skriver om og sender selve siden | Serveren |
+| `app/page.js` + `app/ProxyApp.js` | Læringsmodusen | Server + nettleser |
+| `app/surf/page.js` + `app/surf/SurfApp.js` | Surfemodusen: adresselinje, knapper, fullskjerm og `<iframe>` | Server + nettleser |
+| `app/layout.js` | Rammen rundt sidene (`<html>`, tittel) | Serveren |
 | `app/globals.css` | Utseendet | Nettleseren |
+
+## Slik virker surfemodusen
+
+1. Siden vises i en `<iframe>` (et «vindu i vinduet») som henter
+   `/api/vis?url=https://no.wikipedia.org/wiki/Oslo`.
+2. Proxyen henter siden og **skriver om alle adresser** i den: lenker,
+   bilder, stilark og skjemaer peker nå til `/api/vis?url=...`. Når du klikker,
+   går du derfor via proxyen igjen.
+3. **All JavaScript fjernes**, og nettleseren får beskjed (Content-Security-Policy)
+   om aldri å kjøre skript fra disse sidene. Da kan kode fra andre nettsteder ikke
+   kjøre på ditt domene. Ulempen er at sider som trenger JavaScript, ikke virker
+   ordentlig. Wikipedia fungerer fint uten.
+4. Omdirigeringer sendes videre til nettleseren, så adressefeltet alltid viser
+   hvor du faktisk er.
+5. Bare vanlige lenker og søk (GET) støttes, ikke innlogging og andre skjemaer
+   som sender inn data (POST).
 
 ## Kjøre på din egen maskin
 
@@ -34,7 +59,7 @@ npm run dev
 ## Godkjentlisten
 
 Proxyen henter bare fra nettstedene i `GODKJENTE_NETTSTEDER` i
-`lib/config.js`. Den sjekker også **hver** omdirigering, så en godkjent side
+`lib/config.js`, i begge modusene, og også for bilder og stilark. Den sjekker også **hver** omdirigering, så en godkjent side
 ikke kan sende proxyen videre til en side som ikke er godkjent.
 
 - **På din egen maskin** (`npm run dev`) kan du skru av godkjentlisten med
@@ -59,3 +84,4 @@ eksempel `'www.example.org'`.
 - Støtte for andre metoder enn `GET`, f.eks. `POST` til `httpbin.org/post`.
 - Cache: lagre svar en stund og vis forskjellen i tid.
 - Logg alle forespørsler og vis en historikk.
+- Surfemodus: vis hvor mange forespørsler én side førte til (bilder, CSS …).

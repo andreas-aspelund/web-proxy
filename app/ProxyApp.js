@@ -102,6 +102,9 @@ export default function ProxyApp({ godkjenteNettsteder, kanSkruAv }) {
       <header>
         <h1>Webproxy</h1>
         <p className="undertittel">Et læringsprosjekt: se hva som skjer når en proxy henter en nettside for deg.</p>
+        <a className="surflenke" href="/surf">
+          Åpne surfemodus →
+        </a>
       </header>
 
       <Flyt tilstand={tilstand} resultat={resultat} />

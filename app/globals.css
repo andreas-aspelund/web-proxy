@@ -329,3 +329,130 @@ pre.innhold {
     transform: rotate(90deg);
   }
 }
+
+/* ── Lenke til surfemodus ── */
+header {
+  position: relative;
+}
+
+.surflenke {
+  display: inline-block;
+  margin: -12px 0 24px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--aksent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* ─────────────────────────────────────────────
+   SURFEMODUS
+   ───────────────────────────────────────────── */
+.surf {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bakgrunn);
+}
+
+.verktøylinje {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--kort);
+  border-bottom: 1px solid var(--kant);
+}
+
+.verktøylinje button,
+.verktøylinje .knapp {
+  flex: none;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  color: var(--tekst);
+  font-size: 1.05rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.verktøylinje button:hover,
+.verktøylinje .knapp:hover {
+  background: var(--kode);
+}
+
+.verktøylinje .knapp {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--aksent);
+}
+
+.adressefelt {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--kant);
+  border-radius: 999px;
+  background: var(--bakgrunn);
+  color: var(--tekst);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.adressefelt:focus {
+  outline: 2px solid var(--aksent);
+  outline-offset: 0;
+}
+
+.liten-bryter {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--dempet);
+}
+
+.lastelinje {
+  height: 2px;
+  background: transparent;
+}
+
+.lastelinje.aktiv {
+  background: linear-gradient(90deg, transparent, var(--aksent), transparent);
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: last 1s linear infinite;
+}
+
+@keyframes last {
+  from {
+    background-position: -50% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+
+.surfevindu {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}
+
+@media (max-width: 640px) {
+  .liten-bryter {
+    display: none;
+  }
+}
