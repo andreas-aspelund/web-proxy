@@ -1,87 +1,49 @@
-# Webproxy – et læringsprosjekt
+# SurfProxy
 
-En enkel webproxy laget med **Next.js** (React + Node.js). Den har to moduser:
+A fresh browser-like web proxy built with Next.js, designed for deployment on Vercel.
 
-- **Læringsmodus** (`/`): Du skriver inn en adresse, proxyen henter siden, og
-  nettsiden viser alt som skjedde underveis: statuskoder, omdirigeringer,
-  headere og innhold.
-- **Surfemodus** (`/surf`): Du ser og bruker selve nettsiden, i fullskjerm
-  hvis du vil, med klikkbare lenker og søk. Alt går gjennom proxyen.
-  Skriver du et ord i adressefeltet, søker den på norsk Wikipedia.
-
-```
-Nettleseren din  ──►  Proxyen (server)  ──►  Nettstedet
-                 ◄──                    ◄──
-```
-
-## Filene
-
-| Fil | Hva den gjør | Kjører hvor? |
-| --- | --- | --- |
-| `lib/config.js` | Innstillinger: godkjentlisten, startside, tidsgrenser, maks størrelse | Serveren |
-| `lib/hent.js` | **Selve hentingen**, felles for begge modusene: godkjentliste, omdirigeringer, tidsgrense | Serveren |
-| `lib/omskriv.js` | Skriver om alle adresser i HTML og CSS så de går gjennom proxyen, og fjerner JavaScript | Serveren |
-| `lib/proxyUrl.js` | Gjør ekte adresser om til proxy-adresser og tilbake | Begge |
-| `app/api/proxy/route.js` | Læringsproxyen: henter og svarer med JSON om alt som skjedde | Serveren |
-| `app/api/vis/route.js` | Surfeproxyen: henter, skriver om og sender selve siden | Serveren |
-| `app/page.js` + `app/ProxyApp.js` | Læringsmodusen | Server + nettleser |
-| `app/surf/page.js` + `app/surf/SurfApp.js` | Surfemodusen: adresselinje, knapper, fullskjerm og `<iframe>` | Server + nettleser |
-| `app/layout.js` | Rammen rundt sidene (`<html>`, tittel) | Serveren |
-| `app/globals.css` | Utseendet | Nettleseren |
-
-## Slik virker surfemodusen
-
-1. Siden vises i en `<iframe>` (et «vindu i vinduet») som henter
-   `/api/vis?url=https://no.wikipedia.org/wiki/Oslo`.
-2. Proxyen henter siden og **skriver om alle adresser** i den: lenker,
-   bilder, stilark og skjemaer peker nå til `/api/vis?url=...`. Når du klikker,
-   går du derfor via proxyen igjen.
-3. **All JavaScript fjernes**, og nettleseren får beskjed (Content-Security-Policy)
-   om aldri å kjøre skript fra disse sidene. Da kan kode fra andre nettsteder ikke
-   kjøre på ditt domene. Ulempen er at sider som trenger JavaScript, ikke virker
-   ordentlig. Wikipedia fungerer fint uten.
-4. Omdirigeringer sendes videre til nettleseren, så adressefeltet alltid viser
-   hvor du faktisk er.
-5. Bare vanlige lenker og søk (GET) støttes, ikke innlogging og andre skjemaer
-   som sender inn data (POST).
-
-## Kjøre på din egen maskin
-
-Du trenger [Node.js](https://nodejs.org) versjon 20.9 eller nyere.
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-Åpne så <http://127.0.0.1:3000> i nettleseren.
+Open http://localhost:3000.
 
-## Godkjentlisten
+## Deploy to Vercel
 
-Proxyen henter bare fra nettstedene i `GODKJENTE_NETTSTEDER` i
-`lib/config.js`, i begge modusene, og også for bilder og stilark. Den sjekker også **hver** omdirigering, så en godkjent side
-ikke kan sende proxyen videre til en side som ikke er godkjent.
+1. Create a new GitHub repository or replace the contents of the intended repository with this project.
+2. Import the repository in Vercel.
+3. Framework preset: Next.js.
+4. Build command: `npm run build` (default).
+5. Deploy.
 
-- **På din egen maskin** (`npm run dev`) kan du skru av godkjentlisten med
-  bryteren på siden.
-- **På Vercel** er godkjentlisten alltid på. Ellers ville proxyen vært en
-  åpen proxy som hvem som helst kunne misbruke.
+Optional environment variables:
 
-Vil du legge til et nettsted, skriver du vertsnavnet inn i listen, for
-eksempel `'www.example.org'`.
+- `PROXY_TIMEOUT_MS` — upstream request timeout, default 20000.
+- `MAX_RESPONSE_BYTES` — HTML/CSS response size limit, default 15000000.
 
-## Legge den ut på Vercel
+## Current capabilities
 
-1. Legg prosjektet i et GitHub-repo.
-2. Gå til <https://vercel.com/new>, velg repoet og trykk **Deploy**.
-   Vercel kjenner igjen Next.js automatisk, så du trenger ikke endre noen
-   innstillinger.
+- Multi-tab browser-like interface.
+- HTTP/HTTPS GET proxy endpoint.
+- HTML URL attribute rewriting for links, images, scripts, forms, and styles.
+- CSS `url()` and `@import` rewriting.
+- Redirect rewriting and basic checks against private/reserved destination IPs.
+- Streams non-HTML assets without buffering the entire response.
 
-## Ideer til videre utvikling
+## Important limitations
 
-- Vis hvor lang tid hvert steg i en omdirigering tok.
-- Legg til et valg for å sende egne headere (f.eks. `Accept-Language`).
-- Støtte for andre metoder enn `GET`, f.eks. `POST` til `httpbin.org/post`.
-- Cache: lagre svar en stund og vis forskjellen i tid.
-- Logg alle forespørsler og vis en historikk.
-- Surfemodus: vis hvor mange forespørsler én side førte til (bilder, CSS …).
+This is a first working baseline, not a full Chromium browser or a production-grade public proxy.
+
+- Vercel Functions do not provide a general-purpose persistent WebSocket tunnel. Sites relying on WebSockets, WebRTC, DRM, service workers, complex authentication, or strict origin checks may not work.
+- This version does not yet isolate cookies or LocalStorage per upstream origin. Sites requiring login or persistent browser storage may behave incorrectly.
+- JavaScript API calls made with absolute URLs, dynamically constructed URLs, or fetch/XHR are not comprehensively rewritten.
+- Some sites block proxying or depend on headers, browser APIs, or same-origin behavior that a server-side proxy cannot reproduce.
+- Do not expose this as an unrestricted public proxy without stronger abuse controls, rate limits, DNS pinning, logging policy, and security review. The included destination checks are a basic SSRF mitigation, not a complete guarantee.
+- Respect website terms, access controls, copyright, and applicable law.
+
+## Architecture
+
+The browser UI lives in `app/page.tsx`. The proxy endpoint is `app/api/proxy/route.ts`.

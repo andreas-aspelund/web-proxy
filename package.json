@@ -1,20 +1,26 @@
 {
-  "name": "webproxy",
+  "name": "surfproxy",
   "version": "1.0.0",
   "private": true,
-  "description": "En enkel webproxy laget for å lære hvordan proxyer fungerer.",
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1",
+    "dev": "next dev",
     "build": "next build",
-    "start": "next start"
-  },
-  "engines": {
-    "node": ">=20.9.0"
+    "start": "next start",
+    "lint": "eslint"
   },
   "dependencies": {
-    "cheerio": "^1.2.0",
-    "next": "^16.5.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "ipaddr.js": "^2.2.0",
+    "next": "^15.5.9",
+    "parse5": "^7.3.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.30",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.7",
+    "eslint": "^9.34.0",
+    "eslint-config-next": "^15.5.9",
+    "typescript": "^5.9.2"
   }
 }
