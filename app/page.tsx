@@ -41,7 +41,7 @@ export default function Home() {
         <div role="status" aria-live="polite">
           {status === "starting" && <p>Venter på serveren i Frankfurt …</p>}
           {status === "error" && <p>Serveren svarte ikke innen 90 sekunder. Prøv igjen.</p>}
-          {status === "ready" && <><p>Innloggingsgatewayen svarer.</p><a className="remoteLink primaryRemote" href="https://surfproxy-browser-v4.fly.dev/" target="_blank" rel="noopener noreferrer">Åpne nettleser ↗</a></>}
+          {status === "ready" && <><p>Innloggingsgatewayen svarer.</p><a className="remoteLink primaryRemote" href="https://surfproxy-browser-v4.fly.dev/workspace/" target="_blank" rel="noopener noreferrer">Åpne nettleser ↗</a></>}
         </div>
         <p>Bruk adressefeltet i Chromium. Lukk fanen når du er ferdig.</p>
         <p>Serverstatus og automatisk stopp er ikke verifisert her.</p>
